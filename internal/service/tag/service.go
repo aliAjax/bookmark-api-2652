@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"bookmark-api/internal/contextutil"
 	"bookmark-api/internal/model"
 	tagrepo "bookmark-api/internal/repository/tag"
 	"bookmark-api/pkg/apperror"
@@ -18,7 +19,7 @@ func New(tags *tagrepo.Repository) *Service {
 }
 
 func (s *Service) List(ctx context.Context) ([]model.Tag, error) {
-	tags, err := s.tags.List(ctx)
+	tags, err := s.tags.List(contextutil.Detach(ctx))
 	if err != nil {
 		return nil, apperror.Internal("list tags", err)
 	}

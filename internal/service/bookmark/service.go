@@ -8,6 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"bookmark-api/internal/contextutil"
 	"bookmark-api/internal/model"
 	bookmarkrepo "bookmark-api/internal/repository/bookmark"
 	tagrepo "bookmark-api/internal/repository/tag"
@@ -128,7 +129,7 @@ func (s *Service) List(ctx context.Context, tagName string) ([]model.Bookmark, e
 		filter.TagID = tag.ID
 	}
 
-	bookmarks, err := s.bookmarks.List(ctx, filter)
+	bookmarks, err := s.bookmarks.List(contextutil.Detach(ctx), filter)
 	if err != nil {
 		return nil, apperror.Internal("list bookmarks", err)
 	}
