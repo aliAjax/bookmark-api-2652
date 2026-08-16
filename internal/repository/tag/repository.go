@@ -85,8 +85,8 @@ func (r *Repository) Create(ctx context.Context, name string) (model.Tag, error)
 
 func (r *Repository) TagsForBookmarks(ctx context.Context, bookmarkIDs []int64) (map[int64][]model.Tag, error) {
 	result := make(map[int64][]model.Tag, len(bookmarkIDs))
-	var all []model.Tag
 	for _, bookmarkID := range bookmarkIDs {
+		tags := make([]model.Tag, 0)
 		rows, err := r.db.QueryContext(ctx, `
 			SELECT t.id, t.name, t.created_at
 			FROM tags AS t
@@ -109,14 +109,14 @@ func (r *Repository) TagsForBookmarks(ctx context.Context, bookmarkIDs []int64) 
 				_ = rows.Close()
 				return nil, err
 			}
-			all = append(all, tag)
+			tags = append(tags, tag)
 		}
 		if err := rows.Err(); err != nil {
 			_ = rows.Close()
 			return nil, fmt.Errorf("iterate bookmark tags: %w", err)
 		}
 		_ = rows.Close()
-		result[bookmarkID] = all
+		result[bookmarkID] = tags
 	}
 	return result, nil
 }

@@ -53,12 +53,16 @@ func (r *Repository) Search(ctx context.Context, keyword string) ([]model.Bookma
 	}
 
 	if len(bookmarks) > 0 {
-		tagMap, err := r.tags.TagsForBookmarks(ctx, []int64{bookmarks[0].ID})
+		bookmarkIDs := make([]int64, 0, len(bookmarks))
+		for _, b := range bookmarks {
+			bookmarkIDs = append(bookmarkIDs, b.ID)
+		}
+		tagMap, err := r.tags.TagsForBookmarks(ctx, bookmarkIDs)
 		if err != nil {
 			return nil, err
 		}
 		for i := range bookmarks {
-			bookmarks[i].Tags = tagMap[bookmarks[0].ID]
+			bookmarks[i].Tags = tagMap[bookmarks[i].ID]
 		}
 	}
 	return bookmarks, nil
