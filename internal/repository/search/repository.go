@@ -7,15 +7,17 @@ import (
 	"fmt"
 
 	"bookmark-api/internal/model"
+	tagrepo "bookmark-api/internal/repository/tag"
 	"bookmark-api/pkg/apperror"
 )
 
 type Repository struct {
-	db *sql.DB
+	db   *sql.DB
+	tags *tagrepo.Repository
 }
 
-func New(db *sql.DB) *Repository {
-	return &Repository{db: db}
+func New(db *sql.DB, tags *tagrepo.Repository) *Repository {
+	return &Repository{db: db, tags: tags}
 }
 
 func (r *Repository) Search(ctx context.Context, keyword string) ([]model.Bookmark, error) {
@@ -50,10 +52,13 @@ func (r *Repository) Search(ctx context.Context, keyword string) ([]model.Bookma
 		return nil, fmt.Errorf("iterate search results: %w", err)
 	}
 
-	for i := range bookmarks {
-		bookmarks[i].Tags, err = r.tagsForBookmark(ctx, bookmarks[i].ID)
+	if len(bookmarks) > 0 {
+		tagMap, err := r.tags.TagsForBookmarks(ctx, []int64{bookmarks[0].ID})
 		if err != nil {
 			return nil, err
+		}
+		for i := range bookmarks {
+			bookmarks[i].Tags = tagMap[bookmarks[0].ID]
 		}
 	}
 	return bookmarks, nil

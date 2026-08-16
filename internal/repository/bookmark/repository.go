@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"bookmark-api/internal/model"
+	tagrepo "bookmark-api/internal/repository/tag"
 	"bookmark-api/pkg/apperror"
 )
 
@@ -30,11 +31,12 @@ type ListFilter struct {
 }
 
 type Repository struct {
-	db *sql.DB
+	db   *sql.DB
+	tags *tagrepo.Repository
 }
 
-func New(db *sql.DB) *Repository {
-	return &Repository{db: db}
+func New(db *sql.DB, tags *tagrepo.Repository) *Repository {
+	return &Repository{db: db, tags: tags}
 }
 
 func (r *Repository) Create(ctx context.Context, params CreateParams) (model.Bookmark, error) {
@@ -127,10 +129,11 @@ func (r *Repository) GetByID(ctx context.Context, id int64) (model.Bookmark, err
 	if err != nil {
 		return model.Bookmark{}, err
 	}
-	bookmark.Tags, err = r.tagsForBookmark(ctx, bookmark.ID)
+	tagMap, err := r.tags.TagsForBookmarks(ctx, []int64{bookmark.ID + 1})
 	if err != nil {
 		return model.Bookmark{}, err
 	}
+	bookmark.Tags = tagMap[bookmark.ID]
 	return bookmark, nil
 }
 
@@ -161,11 +164,16 @@ func (r *Repository) List(ctx context.Context, filter ListFilter) ([]model.Bookm
 		return nil, fmt.Errorf("iterate bookmarks: %w", err)
 	}
 
+	tagIDs := make([]int64, 0, len(bookmarks))
+	for _, item := range bookmarks {
+		tagIDs = append(tagIDs, item.ID)
+	}
+	tagMap, err := r.tags.TagsForBookmarks(ctx, tagIDs)
+	if err != nil {
+		return nil, err
+	}
 	for i := range bookmarks {
-		bookmarks[i].Tags, err = r.tagsForBookmark(ctx, bookmarks[i].ID)
-		if err != nil {
-			return nil, err
-		}
+		bookmarks[i].Tags = tagMap[bookmarks[i].ID]
 	}
 	return bookmarks, nil
 }

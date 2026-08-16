@@ -22,8 +22,8 @@ import (
 
 func New(db *sql.DB) http.Handler {
 	tagRepo := tagrepo.New(db)
-	bookmarkRepo := bookmarkrepo.New(db)
-	searchRepo := searchrepo.New(db)
+	bookmarkRepo := bookmarkrepo.New(db, tagRepo)
+	searchRepo := searchrepo.New(db, tagRepo)
 
 	tagSvc := tagservice.New(tagRepo)
 	bookmarkSvc := bookmarkservice.New(bookmarkRepo, tagRepo)
