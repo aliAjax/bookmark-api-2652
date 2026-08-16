@@ -5,7 +5,6 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"bookmark-api/internal/contextutil"
 	"bookmark-api/internal/model"
 	searchrepo "bookmark-api/internal/repository/search"
 	"bookmark-api/pkg/apperror"
@@ -30,7 +29,7 @@ func (s *Service) Search(ctx context.Context, keyword string) ([]model.Bookmark,
 		return nil, apperror.BadRequest("search keyword must not exceed 100 characters")
 	}
 
-	bookmarks, err := s.search.Search(contextutil.Detach(ctx), keyword)
+	bookmarks, err := s.search.Search(ctx, keyword)
 	if err != nil {
 		return nil, apperror.Internal("search bookmarks", err)
 	}
