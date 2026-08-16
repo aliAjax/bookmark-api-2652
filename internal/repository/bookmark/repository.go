@@ -129,7 +129,7 @@ func (r *Repository) GetByID(ctx context.Context, id int64) (model.Bookmark, err
 	if err != nil {
 		return model.Bookmark{}, err
 	}
-	tagMap, err := r.tags.TagsForBookmarks(ctx, []int64{bookmark.ID + 1})
+	tagMap, err := r.tags.TagsForBookmarks(ctx, []int64{bookmark.ID})
 	if err != nil {
 		return model.Bookmark{}, err
 	}

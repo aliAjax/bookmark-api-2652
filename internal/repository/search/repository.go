@@ -52,14 +52,16 @@ func (r *Repository) Search(ctx context.Context, keyword string) ([]model.Bookma
 		return nil, fmt.Errorf("iterate search results: %w", err)
 	}
 
-	if len(bookmarks) > 0 {
-		tagMap, err := r.tags.TagsForBookmarks(ctx, []int64{bookmarks[0].ID})
-		if err != nil {
-			return nil, err
-		}
-		for i := range bookmarks {
-			bookmarks[i].Tags = tagMap[bookmarks[0].ID]
-		}
+	tagIDs := make([]int64, 0, len(bookmarks))
+	for _, item := range bookmarks {
+		tagIDs = append(tagIDs, item.ID)
+	}
+	tagMap, err := r.tags.TagsForBookmarks(ctx, tagIDs)
+	if err != nil {
+		return nil, err
+	}
+	for i := range bookmarks {
+		bookmarks[i].Tags = tagMap[bookmarks[i].ID]
 	}
 	return bookmarks, nil
 }
