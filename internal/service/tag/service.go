@@ -41,8 +41,8 @@ func (s *Service) Create(ctx context.Context, name string) (model.Tag, error) {
 func (s *Service) FindByName(ctx context.Context, name string) (model.Tag, error) {
 	tag, err := s.tags.FindByName(ctx, name)
 	if err != nil {
-		if _, ok := err.(*apperror.AppError); ok {
-			return model.Tag{}, err
+		if appErr := apperror.As(err); appErr != nil {
+			return model.Tag{}, appErr
 		}
 		return model.Tag{}, apperror.Internal("find tag by name", err)
 	}

@@ -2,7 +2,6 @@ package bookmark
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net/url"
 	"strings"
@@ -85,7 +84,7 @@ func (s *Service) Update(ctx context.Context, id int64, input UpdateInput) (mode
 		TagIDs: tagIDs,
 	})
 	if err != nil {
-		if appErr, ok := err.(*apperror.AppError); ok {
+		if appErr := apperror.As(err); appErr != nil {
 			return model.Bookmark{}, appErr
 		}
 		return model.Bookmark{}, apperror.Internal("update bookmark", err)
@@ -95,7 +94,7 @@ func (s *Service) Update(ctx context.Context, id int64, input UpdateInput) (mode
 
 func (s *Service) Delete(ctx context.Context, id int64) error {
 	if err := s.bookmarks.Delete(ctx, id); err != nil {
-		if appErr, ok := err.(*apperror.AppError); ok {
+		if appErr := apperror.As(err); appErr != nil {
 			return appErr
 		}
 		return apperror.Internal("delete bookmark", err)
@@ -106,7 +105,7 @@ func (s *Service) Delete(ctx context.Context, id int64) error {
 func (s *Service) Get(ctx context.Context, id int64) (model.Bookmark, error) {
 	bookmark, err := s.bookmarks.GetByID(ctx, id)
 	if err != nil {
-		if appErr, ok := err.(*apperror.AppError); ok {
+		if appErr := apperror.As(err); appErr != nil {
 			return model.Bookmark{}, appErr
 		}
 		return model.Bookmark{}, apperror.Internal("get bookmark", err)
@@ -119,8 +118,7 @@ func (s *Service) List(ctx context.Context, tagName string) ([]model.Bookmark, e
 	if tagName = strings.TrimSpace(tagName); tagName != "" {
 		tag, err := s.tags.FindByName(ctx, tagName)
 		if err != nil {
-			var appErr *apperror.AppError
-			if errors.As(err, &appErr) && appErr.Status == 404 {
+			if appErr := apperror.As(err); appErr != nil && appErr.Status == 404 {
 				return []model.Bookmark{}, nil
 			}
 			return nil, apperror.Internal("resolve tag filter", err)
@@ -227,7 +225,7 @@ func (s *Service) resolveTagIDs(ctx context.Context, names []string) ([]int64, e
 }
 
 func wrapInternal(action string, err error) error {
-	if appErr, ok := err.(*apperror.AppError); ok {
+	if appErr := apperror.As(err); appErr != nil {
 		return appErr
 	}
 	return apperror.Internal(action, err)

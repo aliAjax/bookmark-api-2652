@@ -1,6 +1,9 @@
 package apperror
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
 
 type AppError struct {
 	Status  int
@@ -34,4 +37,15 @@ func Conflict(message string) *AppError {
 
 func Internal(message string, cause error) *AppError {
 	return &AppError{Status: 500, Code: 50000, Message: message, Cause: cause}
+}
+
+func As(err error) *AppError {
+	if err == nil {
+		return nil
+	}
+	var appErr *AppError
+	if errors.As(err, &appErr) {
+		return appErr
+	}
+	return nil
 }

@@ -31,6 +31,9 @@ func (s *Service) Search(ctx context.Context, keyword string) ([]model.Bookmark,
 
 	bookmarks, err := s.search.Search(ctx, keyword)
 	if err != nil {
+		if appErr := apperror.As(err); appErr != nil {
+			return nil, appErr
+		}
 		return nil, apperror.Internal("search bookmarks", err)
 	}
 	return bookmarks, nil
