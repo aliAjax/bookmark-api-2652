@@ -14,7 +14,7 @@ import (
 const schema = `
 CREATE TABLE IF NOT EXISTS tags (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    name TEXT NOT NULL UNIQUE,
     created_at TEXT NOT NULL
 );
 
