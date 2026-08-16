@@ -125,7 +125,7 @@ func (r *Repository) GetByID(ctx context.Context, id int64) (model.Bookmark, err
 	)
 	bookmark, err := scanBookmark(row)
 	if err != nil {
-		return model.Bookmark{}, err
+		return model.Bookmark{}, fmt.Errorf("get bookmark by id: %w", err)
 	}
 	bookmark.Tags, err = r.tagsForBookmark(ctx, bookmark.ID)
 	if err != nil {

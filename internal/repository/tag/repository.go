@@ -48,7 +48,11 @@ func (r *Repository) GetByID(ctx context.Context, id int64) (model.Tag, error) {
 
 func (r *Repository) FindByName(ctx context.Context, name string) (model.Tag, error) {
 	row := r.db.QueryRowContext(ctx, "SELECT id, name, created_at FROM tags WHERE name = ? COLLATE NOCASE", strings.TrimSpace(name))
-	return scanTag(row)
+	tag, err := scanTag(row)
+	if err != nil {
+		return model.Tag{}, fmt.Errorf("find tag by name: %w", err)
+	}
+	return tag, nil
 }
 
 func (r *Repository) Create(ctx context.Context, name string) (model.Tag, error) {
