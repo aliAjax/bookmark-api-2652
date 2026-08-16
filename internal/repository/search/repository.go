@@ -8,6 +8,7 @@ import (
 
 	"bookmark-api/internal/model"
 	"bookmark-api/pkg/apperror"
+	"bookmark-api/pkg/searchutil"
 )
 
 type Repository struct {
@@ -19,16 +20,16 @@ func New(db *sql.DB) *Repository {
 }
 
 func (r *Repository) Search(ctx context.Context, keyword string) ([]model.Bookmark, error) {
-	pattern := "%" + keyword + "%"
+	pattern := "%" + searchutil.EscapeLike(keyword) + "%"
 	rows, err := r.db.QueryContext(ctx, `
 		SELECT b.id, b.title, b.url, b.notes, b.created_at, b.updated_at
 		FROM bookmarks AS b
 		LEFT JOIN bookmark_tags AS bt ON bt.bookmark_id = b.id
 		LEFT JOIN tags AS t ON t.id = bt.tag_id
-		WHERE b.title LIKE ?
-		   OR b.url LIKE ?
-		   OR b.notes LIKE ?
-		   OR t.name LIKE ?
+		WHERE b.title LIKE ? ESCAPE '\'
+		   OR b.url LIKE ? ESCAPE '\'
+		   OR b.notes LIKE ? ESCAPE '\'
+		   OR t.name LIKE ? ESCAPE '\'
 		GROUP BY b.id
 		ORDER BY b.created_at DESC, b.id DESC`,
 		pattern, pattern, pattern, pattern,
