@@ -85,20 +85,14 @@ func (s *Service) Update(ctx context.Context, id int64, input UpdateInput) (mode
 		TagIDs: tagIDs,
 	})
 	if err != nil {
-		if appErr, ok := err.(*apperror.AppError); ok {
-			return model.Bookmark{}, appErr
-		}
-		return model.Bookmark{}, apperror.Internal("update bookmark", err)
+		return model.Bookmark{}, wrapInternal("update bookmark", err)
 	}
 	return bookmark, nil
 }
 
 func (s *Service) Delete(ctx context.Context, id int64) error {
 	if err := s.bookmarks.Delete(ctx, id); err != nil {
-		if appErr, ok := err.(*apperror.AppError); ok {
-			return appErr
-		}
-		return apperror.Internal("delete bookmark", err)
+		return wrapInternal("delete bookmark", err)
 	}
 	return nil
 }
@@ -106,10 +100,7 @@ func (s *Service) Delete(ctx context.Context, id int64) error {
 func (s *Service) Get(ctx context.Context, id int64) (model.Bookmark, error) {
 	bookmark, err := s.bookmarks.GetByID(ctx, id)
 	if err != nil {
-		if appErr, ok := err.(*apperror.AppError); ok {
-			return model.Bookmark{}, appErr
-		}
-		return model.Bookmark{}, apperror.Internal("get bookmark", err)
+		return model.Bookmark{}, wrapInternal("get bookmark", err)
 	}
 	return bookmark, nil
 }
@@ -227,7 +218,8 @@ func (s *Service) resolveTagIDs(ctx context.Context, names []string) ([]int64, e
 }
 
 func wrapInternal(action string, err error) error {
-	if appErr, ok := err.(*apperror.AppError); ok {
+	var appErr *apperror.AppError
+	if errors.As(err, &appErr) {
 		return appErr
 	}
 	return apperror.Internal(action, err)

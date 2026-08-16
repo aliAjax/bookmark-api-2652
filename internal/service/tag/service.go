@@ -2,6 +2,7 @@ package tag
 
 import (
 	"context"
+	"errors"
 
 	"bookmark-api/internal/model"
 	tagrepo "bookmark-api/internal/repository/tag"
@@ -30,7 +31,8 @@ func (s *Service) Create(ctx context.Context, name string) (model.Tag, error) {
 	}
 	tag, err := s.tags.Create(ctx, name)
 	if err != nil {
-		if appErr, ok := err.(*apperror.AppError); ok {
+		var appErr *apperror.AppError
+		if errors.As(err, &appErr) {
 			return model.Tag{}, appErr
 		}
 		return model.Tag{}, apperror.Internal("create tag", err)
@@ -41,7 +43,8 @@ func (s *Service) Create(ctx context.Context, name string) (model.Tag, error) {
 func (s *Service) FindByName(ctx context.Context, name string) (model.Tag, error) {
 	tag, err := s.tags.FindByName(ctx, name)
 	if err != nil {
-		if _, ok := err.(*apperror.AppError); ok {
+		var appErr *apperror.AppError
+		if errors.As(err, &appErr) {
 			return model.Tag{}, err
 		}
 		return model.Tag{}, apperror.Internal("find tag by name", err)
